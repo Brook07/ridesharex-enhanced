@@ -27,6 +27,20 @@ The current V2 is built with Django REST Framework, React, and PostgreSQL. It re
 | --- | --- |
 | ![RideShareX sign-in page](documentation/ss/signin.png) | ![RideShareX sign-up page](documentation/ss/signup.png) |
 
+| Forgot password | Customer profile |
+| --- | --- |
+| ![RideShareX password reset](documentation/ss/forgot-password.png) | ![RideShareX customer profile](documentation/ss/customer-profile.png) |
+
+| Shop-owner profile | Manage vehicles |
+| --- | --- |
+| ![RideShareX shop-owner profile](documentation/ss/shop-owner-profile.png) | ![RideShareX manage vehicles](documentation/ss/manage-vehicles.png) |
+
+| Add vehicle | |
+| --- | --- |
+| ![RideShareX add vehicle](documentation/ss/add-vehicle.png) | |
+
+For complete project architecture and implementation information, use the [ten-phase documentation index](documentation/README.md).
+
 ## ✨ Features
 
 ### Customer experience
@@ -214,14 +228,17 @@ npm --prefix frontend run build
 ## 📚 Documentation
 
 - [Documentation index](documentation/README.md)
-- [Project history](documentation/PROJECT_HISTORY.md)
+- [Phase 1 — Project foundation and architecture](documentation/PHASE-01-project-foundation.md)
+- [Phase 2 — Authentication and account security](documentation/PHASE-02-authentication-and-account-security.md)
+- [Phase 3 — Landing page and account experience](documentation/PHASE-03-landing-page-and-account-shell.md)
+- [Phase 4 — Shop approval, marketplace, and location discovery](documentation/PHASE-04-shop-approval-vehicle-marketplace-and-location.md)
+- [Phase 5 — Booking and shop-owner operations](documentation/PHASE-05-booking-and-shop-owner-operations.md)
+- [Phase 6 — Notifications, dashboards, and account switching](documentation/PHASE-06-notifications-dashboards-and-account-switching.md)
+- [Phase 7 — Payment foundation and booking lifecycle](documentation/PHASE-07-payment-foundation-and-booking-lifecycle.md)
+- [Phase 8 — eSewa checkout and verification](documentation/PHASE-08-esewa-checkout-and-verification.md)
+- [Phase 9 — Payment UI, security, and quality](documentation/PHASE-09-payment-ui-security-integrity-and-quality.md)
+- [Phase 10 — Testing, deployment, and screenshots](documentation/PHASE-10-testing-deployment-readiness-and-screenshots.md)
 - [Authentication and Gmail OTP](documentation/01_GOOGLE_AUTHENTICATION_AND_GMAIL_OTP.md)
-- [Shop approval and vehicle marketplace](documentation/PHASE-04-shop-approval-and-vehicle-marketplace.md)
-- [Booking and shop-owner operations](documentation/PHASE-05-booking-and-shop-owner-operations.md)
-- [Payment foundation and booking lifecycle](documentation/PHASE-07-PAYMENT-FOUNDATION-AND-BOOKING-LIFECYCLE.md)
-- [eSewa checkout and verification](documentation/PHASE-08-ESEWA-CHECKOUT-AND-VERIFICATION.md)
-- [Location discovery, phases 4–6](documentation/PHASE-09-LOCATION-BASED-DISCOVERY.md)
-- [Location discovery, phase 7](documentation/PHASE-10-LOCATION-BASED-DISCOVERY-PHASE-7.md)
 - [Deployment guide](documentation/DEPLOYMENT-GUIDE.md)
 
 ---
