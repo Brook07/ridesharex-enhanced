@@ -1,63 +1,141 @@
-# RideShareX V2
+# 🚗 RideShareX V2
 
-RideShareX is a vehicle-rental marketplace connecting customers with rental shops. Customers can browse approved-shop vehicles and request rentals; shop owners apply for approval, manage listings, and respond to booking requests.
+### A vehicle rental marketplace for customers and local rental businesses
 
-Customers discover vehicles, compare rental options, request bookings, pay approved bookings, and track their payment history. Shop owners apply for approval, manage vehicles, and handle booking requests. Administrators review shops and oversee marketplace operations.
+[![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![Django REST Framework](https://img.shields.io/badge/Django_REST-A30000?style=for-the-badge&logo=django&logoColor=white)](https://www.django-rest-framework.org/)
+[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white)](https://leafletjs.com/)
 
-## Current Features
+RideShareX connects customers with rental shops and their vehicle fleets. Customers can find vehicles, check availability, send booking requests, and follow payment status. Rental businesses can apply to join, manage their listings, and respond to bookings. Administrators review shop applications.
 
-- Email/password registration and password reset with email OTP verification; Google sign-in and registration are also implemented.
-- Rental-shop applications with staff review and approval.
-- Vehicle listings with photos, specifications, search, category and price filters, and availability filtering.
-- Optional location-based discovery with address/map selection, nearby vehicle recommendations, shop details, distance sorting, synchronized OpenStreetMap markers, and directions links.
-- Customer booking requests, owner accept/decline actions, booking history, and status-based dashboards.
-- Owner approval now moves bookings to an `approved` payment-pending state with a separate 15-minute deadline; an internal service confirms only a verified successful payment.
-- In-app booking notifications and best-effort booking email notifications.
-- eSewa sandbox checkout foundation and server-side integration: payment attempts, signed checkout fields, customer checkout/history APIs, signed callbacks, direct transaction verification, and verified booking confirmation.
+The current V2 is built with Django REST Framework, React, and PostgreSQL. It replaces the older MERN-based prototype described in earlier project material.
 
-Customer reviews are not implemented; the `reviews` Django app remains scaffolding. eSewa sandbox transactions have not been completed end to end. Refunds remain future work and are not implied by cancellation.
+**Project focus:** vehicle discovery · rental-shop operations · booking lifecycle · location discovery · payment verification
 
-## Technology
+---
 
-- Backend: Django, Django REST Framework, PostgreSQL, Simple JWT, and Gmail SMTP for OTP and booking email.
-- Frontend: React, Vite, JavaScript, and `@react-oauth/google` for Google sign-in.
-- Maps: Leaflet and React Leaflet with OpenStreetMap tiles; address lookup uses the configured geocoding provider.
-- Development API integration: Vite proxies `/api` requests to Django at `http://127.0.0.1:8000`.
+## 📸 Screenshots
 
-## Booking and Payment Lifecycle
+| Landing page | Vehicle marketplace |
+| --- | --- |
+| ![RideShareX landing page](documentation/ss/landing.png) | ![RideShareX vehicle marketplace](documentation/ss/vehicles.png) |
 
-An owner approval moves a customer booking from `PENDING` to `APPROVED`; the booking reserves its dates and starts a separate 15-minute payment window. The customer can initiate eSewa checkout while that window remains open. RideShareX confirms a booking only after Django verifies a matching `COMPLETE` transaction with eSewa. Rejected, cancelled, and expired bookings do not block future date requests. Payment state is stored separately from booking state. Payment status can be `PENDING`, `SUCCESS`, `FAILED`, `EXPIRED`, or `VERIFICATION_REQUIRED`.
+| Sign in | Create an account |
+| --- | --- |
+| ![RideShareX sign-in page](documentation/ss/signin.png) | ![RideShareX sign-up page](documentation/ss/signup.png) |
 
-The payment flow uses eSewa ePay Web Checkout in sandbox mode. Django signs the form values; React receives only the checkout URL and signed public fields. eSewa's browser return is treated as an indication to check status. Django verifies the callback signature and requests transaction status directly from eSewa before recording success. Customers can also request a status check and view their payment history. Owners can see awaiting-payment and paid bookings but cannot change payment state.
+## ✨ Features
 
-The booking expiry reconciliation runs when booking APIs are accessed. No scheduler is configured. A verified payment that arrives after cancellation or expiry is retained and marked for manual resolution; the booking is never restored automatically. Cancellation does not perform or imply a refund.
+### Customer experience
 
-## Repository Layout
+- Browse active vehicles from approved rental shops.
+- Search and filter by vehicle details, category, price, and availability.
+- Explore rental shops on a map, view shop details, and open directions.
+- Use browser location or search for an address to find nearby options. Customer coordinates are temporary marketplace state and are not saved to the account.
+- Check availability for a requested time range and create a booking request.
+- Track booking status, notifications, payment status, and payment history.
+- Start eSewa sandbox checkout for an owner-approved booking.
+
+### Rental-shop operations
+
+- Apply to register a rental shop and submit business details and supporting documentation.
+- Set or update a shop location and manage vehicle listings, specifications, and images.
+- Review, accept, or reject customer booking requests.
+- See booking and shop notifications and track bookings awaiting payment or already paid.
+- Shop-owner access to listing and booking operations is controlled by account and shop approval state.
+
+### Accounts and administration
+
+- Register and sign in with email and password; email OTP is used for registration and password reset flows.
+- Google sign-in and Google registration are available when OAuth is configured.
+- Access and refresh tokens are used for API authentication.
+- Staff users can review rental-shop applications and approve or reject them.
+
+## 🔁 Booking and payment flow
+
+1. A customer submits a booking request for a vehicle and date range.
+2. The shop owner accepts or rejects the request. Acceptance moves it to **approved — awaiting payment** and opens a separate 15-minute payment window.
+3. The customer starts eSewa ePay checkout in sandbox mode.
+4. A browser return alone does not confirm payment. Django checks the signed gateway response and verifies the transaction status directly with eSewa.
+5. The booking is confirmed only when a matching successful payment has been verified by the backend.
+
+Booking and payment statuses are stored separately. Expired or cancelled bookings release their dates. Cancellation does not issue a refund; refunds are not implemented. Expiry reconciliation currently runs when booking APIs are accessed, and there is no background scheduler configured.
+
+## 🧰 Technology
+
+| Area | Tools |
+| --- | --- |
+| Frontend | React 19, Vite, JavaScript, CSS, React Testing Library, Vitest |
+| Backend | Python, Django, Django REST Framework, Simple JWT |
+| Database | PostgreSQL |
+| Authentication | Django authentication, email OTP over Gmail SMTP, Google OAuth 2.0 |
+| Maps | Leaflet, React Leaflet, OpenStreetMap tiles, configurable geocoding endpoints |
+| Payments | eSewa ePay Web Checkout integration foundation for sandbox |
+
+## 🏗️ Repository layout
 
 ```text
-backend/       Django project, API apps, migrations, and media
-frontend/      React/Vite application
-documentation/ Project history and implementation guides
+RideShareX-V2/
+├── backend/
+│   ├── apps/
+│   │   ├── accounts/       # Authentication, rental shops, shop notifications, geocoding
+│   │   ├── bookings/       # Booking lifecycle and booking notifications
+│   │   ├── payments/       # eSewa checkout and payment verification/history
+│   │   ├── reviews/        # Placeholder app; reviews are not implemented
+│   │   └── vehicles/       # Vehicle listings, images, discovery and availability
+│   ├── config/             # Django settings and root URL configuration
+│   ├── .env.example        # Backend environment variable template
+│   ├── manage.py
+│   └── requirements.txt
+├── frontend/
+│   ├── src/
+│   │   ├── components/     # Maps, shop location tools and notifications
+│   │   ├── pages/          # Marketplace, customer, shop and booking screens
+│   │   ├── App.jsx         # Application shell and authentication state
+│   │   └── index.css
+│   ├── package.json
+│   └── vite.config.js
+└── documentation/          # Project history, feature guides and screenshots
 ```
 
-The main backend apps are `accounts`, `vehicles`, `bookings`, and `payments`. Payments exposes checkout, callback, verification, and customer history APIs; `reviews` remains a placeholder. Frontend page components live in `frontend/src/pages`; `frontend/src/App.jsx` provides the pathname-based navigation and session state.
+## 🚀 Run locally
 
-## Local Setup
+### Requirements
 
-Requirements: Python with `pip`, Node.js with npm, and a running PostgreSQL database. The backend reads `backend/.env` and then `backend/.env.local`; variables exported by the process take precedence over both files. Create `backend/.env` from `backend/.env.example` if it does not already exist, then configure the variables listed below. Do not commit credentials.
+- Python and `pip`
+- Node.js and npm
+- PostgreSQL
 
-Start the backend from the repository root:
+### 1. Configure the backend
+
+From the repository root:
 
 ```bash
 cd backend
-python -m venv ~/.venvs/ridesharex
-source ~/.venvs/ridesharex/bin/activate
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1`.
+
+Copy `backend/.env.example` to `backend/.env` and set the PostgreSQL database values. Configure Gmail and Google OAuth if you want those features locally. Keep credentials out of Git.
+
+Create the configured PostgreSQL database and user, then run:
+
+```bash
 python manage.py migrate
 python manage.py runserver
 ```
 
-Start the frontend in a second terminal:
+The Django API is available at `http://127.0.0.1:8000`.
+
+### 2. Configure and start the frontend
+
+In a second terminal, from the repository root:
 
 ```bash
 cd frontend
@@ -65,61 +143,67 @@ npm ci
 npm run dev
 ```
 
-Vite serves the frontend on its default development port and proxies API requests to Django on port 8000. Email/password registration and password reset need Gmail SMTP credentials; Google sign-in additionally needs a Google OAuth client ID configured for both the backend and frontend. Without the frontend client ID, the email/password screens remain available and Google sign-in is disabled.
+Vite serves the frontend at `http://localhost:5173` and proxies `/api` requests to Django at `http://127.0.0.1:8000`. Google sign-in requires `VITE_GOOGLE_CLIENT_ID` in the frontend environment. The email/password flows remain available without it.
 
-## Environment Variables
+For local eSewa work, use sandbox credentials only. eSewa must be able to reach the configured public HTTPS callback URL, which generally means using a public tunnel during local development. Keep the eSewa signing secret in the backend environment.
 
-Names and purposes are based on `backend/config/settings.py`, `backend/.env.example`, and frontend source. No values are included here.
+## ⚙️ Environment configuration
 
-| Variable | Purpose |
+The backend reads `backend/.env` and then `backend/.env.local`; process environment variables take precedence. See [`backend/.env.example`](backend/.env.example) for the complete template. The frontend uses Vite environment variables, which must use the `VITE_` prefix to be exposed to browser code.
+
+| Variable(s) | Used for |
 | --- | --- |
-| `DJANGO_SECRET_KEY` or `SECRET_KEY` | Django signing key. |
-| `DEBUG` | Enables or disables Django debug mode. |
-| `ALLOWED_HOSTS` | Comma-separated Django host allowlist. |
-| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | PostgreSQL connection configuration. |
-| `CORS_ALLOWED_ORIGINS` | Comma-separated allowed browser origins; also used for trusted CSRF origins. |
-| `GOOGLE_OAUTH_CLIENT_ID` or `GOOGLE_CLIENT_ID` | Backend Google ID-token audience. |
-| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Gmail SMTP sender account and app password. |
-| `VITE_GOOGLE_CLIENT_ID` | Google OAuth client ID used by the React client. |
-| `VITE_OSM_TILE_URL`, `VITE_MAP_ATTRIBUTION` | Frontend map tile URL template and visible attribution. |
-| `GEOCODING_SEARCH_URL`, `GEOCODING_REVERSE_URL`, `GEOCODING_USER_AGENT` | Backend address lookup provider endpoints and identifying user-agent. |
-| `REDIS_URL` | Optional shared cache for geocoding response caching and global provider rate limiting in multi-worker deployments. |
-| `ESEWA_PRODUCT_CODE`, `ESEWA_SECRET_KEY` | Backend-only eSewa merchant code and signing key; use `EPAYTEST` and the official sandbox secret for local sandbox work. |
-| `ESEWA_FORM_URL`, `ESEWA_STATUS_URL` | eSewa ePay sandbox form and transaction-status endpoints. |
-| `ESEWA_STATUS_TIMEOUT` | Backend timeout in seconds for status verification requests. |
-| `BACKEND_PUBLIC_URL`, `FRONTEND_BASE_URL` | Public backend callback base and fixed frontend return base for eSewa checkout. |
+| `DJANGO_SECRET_KEY` or `SECRET_KEY` | Django signing key |
+| `DEBUG`, `ALLOWED_HOSTS` | Django runtime and host configuration |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | PostgreSQL connection |
+| `CORS_ALLOWED_ORIGINS` | Allowed browser origins and trusted CSRF origins |
+| `GOOGLE_OAUTH_CLIENT_ID` or `GOOGLE_CLIENT_ID` | Backend Google ID-token validation |
+| `VITE_GOOGLE_CLIENT_ID` | Frontend Google sign-in button |
+| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Gmail SMTP account and app password for OTP/email |
+| `GEOCODING_SEARCH_URL`, `GEOCODING_REVERSE_URL`, `GEOCODING_USER_AGENT` | Backend address lookup provider configuration |
+| `VITE_OSM_TILE_URL`, `VITE_MAP_ATTRIBUTION` | Frontend map tiles and attribution |
+| `REDIS_URL` | Optional shared cache/rate limiter for multi-worker geocoding |
+| `ESEWA_PRODUCT_CODE`, `ESEWA_SECRET_KEY` | Backend-only eSewa sandbox merchant configuration |
+| `ESEWA_FORM_URL`, `ESEWA_STATUS_URL`, `ESEWA_STATUS_TIMEOUT` | eSewa checkout and status verification endpoints |
+| `BACKEND_PUBLIC_URL`, `FRONTEND_BASE_URL` | eSewa callback and frontend return URLs |
 
-Use production-grade secret, host, cookie, and transport settings before any production deployment. This repository does not include deployment configuration, so a deployed environment cannot be verified from the checkout.
+## 🔌 API overview
 
-## Documentation
+The API is rooted at `/api/`. Common route groups include:
 
-- [Documentation index](documentation/README.md)
-- [Location-based discovery (Phases 4–6)](documentation/PHASE-09-LOCATION-BASED-DISCOVERY.md)
-- [Location-based discovery (Phase 7)](documentation/PHASE-10-LOCATION-BASED-DISCOVERY-PHASE-7.md)
-- [Project history](documentation/PROJECT_HISTORY.md)
-- [Cloud deployment guide](documentation/DEPLOYMENT-GUIDE.md) for Vercel, Railway, and Render.
-- [Google authentication and Gmail OTP guide](documentation/01_GOOGLE_AUTHENTICATION_AND_GMAIL_OTP.md)
+| Route group | Purpose |
+| --- | --- |
+| `/api/auth/` | Registration, OTP verification, login, Google auth, profiles, shop applications and locations |
+| `/api/vehicles/` | Public vehicle discovery and owner vehicle management |
+| `/api/bookings/` | Booking requests, availability, customer/owner views, actions and notifications |
+| `/api/payments/` | eSewa checkout, callback handling, payment verification and customer payment history |
 
-The history index links to each phase document in chronological order.
+Most account, booking, owner, and payment operations require a bearer access token. See the backend URL modules and feature guides for the specific routes and request formats.
 
-## Verification and Limitations
+## 🧭 Project status and scope
 
-The repository includes Django tests for accounts, shop approval, vehicles, bookings, and payments, plus focused Vitest/React Testing Library coverage. For location discovery, Django checks and three database-free geographic tests pass; eight focused location frontend tests pass. The full frontend run has one existing `OwnerBookingManager` failure (expected “Awaiting customer payment” heading missing; 12 other tests pass). A database-backed API test could not run because this workspace could not connect to PostgreSQL/create the test database. Lint passes with existing effect and ref warnings elsewhere, and the production build passes with Vite's main-chunk size advisory. See the [Phase 7 location guide](documentation/PHASE-10-LOCATION-BASED-DISCOVERY-PHASE-7.md) for exact verification limits.
+The repository contains the core marketplace, authentication, shop approval, vehicle management, booking, notification, location discovery, and payment verification code. The following limits are important when describing the project:
 
-Booking lifecycle and payment-window expiry are reconciled during booking API requests; no background worker or scheduled job is configured. Notification refresh in the browser is periodic rather than push-based. No live eSewa sandbox transaction has been completed. Reviews, refunds, and deployment are not implemented or verified. See [Phase 7](documentation/PHASE-07-PAYMENT-FOUNDATION-AND-BOOKING-LIFECYCLE.md) and [Phase 8](documentation/PHASE-08-ESEWA-CHECKOUT-AND-VERIFICATION.md) for implementation details and test limitations.
+- eSewa integration is configured for sandbox use; a complete live or end-to-end sandbox transaction has not been verified in this workspace.
+- Reviews are scaffolding only. There is no review experience or review API.
+- Refunds are not implemented, including for cancelled bookings.
+- Booking/payment expiry is reconciled during API requests; there is no configured scheduled worker.
+- Notifications refresh periodically in the browser and are not delivered over WebSockets or another push channel.
+- No production deployment is configured or verified in this repository.
 
-## Testing
+## 🧪 Verification
 
-Run backend checks and tests from `backend/` after installing `requirements.txt` and configuring a PostgreSQL test role with permission to create the test database:
+The codebase includes Django tests for account, shop, vehicle, booking, and payment behavior, plus Vitest/React Testing Library coverage. The latest recorded verification in the project documentation reports passing focused location tests and a passing production frontend build. It also records an existing failing `OwnerBookingManager` frontend test and an unavailable PostgreSQL test database in that environment. Review the relevant phase guides for exact scope and limits before treating these results as a current clean full-suite run.
+
+To run checks locally, configure PostgreSQL and the backend environment first:
 
 ```bash
+cd backend
 python manage.py check
-python manage.py makemigrations --check --dry-run
-python manage.py test apps.payments apps.bookings
 python manage.py test
 ```
 
-Run frontend verification from the repository root:
+In another terminal:
 
 ```bash
 npm --prefix frontend test
@@ -127,4 +211,19 @@ npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
 
-For sandbox testing, configure the `ESEWA_*` backend variables with eSewa UAT values and set `BACKEND_PUBLIC_URL` to an HTTPS callback host reachable by eSewa. Keep the secret in the backend environment only. Complete the booking/approval/checkout/return sequence and confirm the server status response and payment history before describing sandbox integration as tested. The eSewa sample request signature in the published documentation conflicts with an independent HMAC calculation; verify it against the gateway before use.
+## 📚 Documentation
+
+- [Documentation index](documentation/README.md)
+- [Project history](documentation/PROJECT_HISTORY.md)
+- [Authentication and Gmail OTP](documentation/01_GOOGLE_AUTHENTICATION_AND_GMAIL_OTP.md)
+- [Shop approval and vehicle marketplace](documentation/PHASE-04-shop-approval-and-vehicle-marketplace.md)
+- [Booking and shop-owner operations](documentation/PHASE-05-booking-and-shop-owner-operations.md)
+- [Payment foundation and booking lifecycle](documentation/PHASE-07-PAYMENT-FOUNDATION-AND-BOOKING-LIFECYCLE.md)
+- [eSewa checkout and verification](documentation/PHASE-08-ESEWA-CHECKOUT-AND-VERIFICATION.md)
+- [Location discovery, phases 4–6](documentation/PHASE-09-LOCATION-BASED-DISCOVERY.md)
+- [Location discovery, phase 7](documentation/PHASE-10-LOCATION-BASED-DISCOVERY-PHASE-7.md)
+- [Deployment guide](documentation/DEPLOYMENT-GUIDE.md)
+
+---
+
+RideShareX V2 is an educational project. Contributions, suggestions, and feedback are welcome.
